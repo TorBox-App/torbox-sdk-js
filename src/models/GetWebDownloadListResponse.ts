@@ -13,14 +13,6 @@
  */
 
 import { mapValues } from '../runtime.js';
-import type { GetWebDownloadListResponseDataInner } from './GetWebDownloadListResponseDataInner.js';
-import {
-    GetWebDownloadListResponseDataInnerFromJSON,
-    GetWebDownloadListResponseDataInnerFromJSONTyped,
-    GetWebDownloadListResponseDataInnerToJSON,
-    GetWebDownloadListResponseDataInnerToJSONTyped,
-} from './GetWebDownloadListResponseDataInner.js';
-
 /**
  * 
  * @export
@@ -42,7 +34,7 @@ export interface GetWebDownloadListResponse {
     /**
      * 
      */
-    data?: Array<GetWebDownloadListResponseDataInner>;
+    data?: any | null;
 }
 
 /**
@@ -67,7 +59,7 @@ export function GetWebDownloadListResponseFromJSONTyped(json: any, ignoreDiscrim
         'success': json['success'],
         'error': json['error'] == null ? undefined : json['error'],
         'detail': json['detail'],
-        'data': json['data'] == null ? undefined : ((json['data'] as Array<any>).map(GetWebDownloadListResponseDataInnerFromJSON)),
+        'data': json['data'] === undefined ? undefined : json['data'] === null ? null : json['data'],
     };
 }
 
@@ -85,7 +77,7 @@ export function GetWebDownloadListResponseToJSONTyped(value?: GetWebDownloadList
         'success': value['success'],
         'error': value['error'],
         'detail': value['detail'],
-        'data': value['data'] == null ? undefined : ((value['data'] as Array<any>).map(GetWebDownloadListResponseDataInnerToJSON)),
+        'data': value['data'],
     };
 }
 

@@ -13,14 +13,6 @@
  */
 
 import { mapValues } from '../runtime.js';
-import type { GetUserRssFeedsResponseDataInner } from './GetUserRssFeedsResponseDataInner.js';
-import {
-    GetUserRssFeedsResponseDataInnerFromJSON,
-    GetUserRssFeedsResponseDataInnerFromJSONTyped,
-    GetUserRssFeedsResponseDataInnerToJSON,
-    GetUserRssFeedsResponseDataInnerToJSONTyped,
-} from './GetUserRssFeedsResponseDataInner.js';
-
 /**
  * 
  * @export
@@ -42,7 +34,7 @@ export interface GetUserRssFeedsResponse {
     /**
      * 
      */
-    data?: Array<GetUserRssFeedsResponseDataInner>;
+    data?: any | null;
 }
 
 /**
@@ -67,7 +59,7 @@ export function GetUserRssFeedsResponseFromJSONTyped(json: any, ignoreDiscrimina
         'success': json['success'],
         'error': json['error'] == null ? undefined : json['error'],
         'detail': json['detail'],
-        'data': json['data'] == null ? undefined : ((json['data'] as Array<any>).map(GetUserRssFeedsResponseDataInnerFromJSON)),
+        'data': json['data'] === undefined ? undefined : json['data'] === null ? null : json['data'],
     };
 }
 
@@ -85,7 +77,7 @@ export function GetUserRssFeedsResponseToJSONTyped(value?: GetUserRssFeedsRespon
         'success': value['success'],
         'error': value['error'],
         'detail': value['detail'],
-        'data': value['data'] == null ? undefined : ((value['data'] as Array<any>).map(GetUserRssFeedsResponseDataInnerToJSON)),
+        'data': value['data'],
     };
 }
 

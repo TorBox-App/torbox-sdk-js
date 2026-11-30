@@ -13,14 +13,6 @@
  */
 
 import { mapValues } from '../runtime.js';
-import type { GetQueuedDownloadsResponseDataInner } from './GetQueuedDownloadsResponseDataInner.js';
-import {
-    GetQueuedDownloadsResponseDataInnerFromJSON,
-    GetQueuedDownloadsResponseDataInnerFromJSONTyped,
-    GetQueuedDownloadsResponseDataInnerToJSON,
-    GetQueuedDownloadsResponseDataInnerToJSONTyped,
-} from './GetQueuedDownloadsResponseDataInner.js';
-
 /**
  * 
  * @export
@@ -42,7 +34,7 @@ export interface GetQueuedDownloadsResponse {
     /**
      * 
      */
-    data?: Array<GetQueuedDownloadsResponseDataInner>;
+    data?: any | null;
 }
 
 /**
@@ -67,7 +59,7 @@ export function GetQueuedDownloadsResponseFromJSONTyped(json: any, ignoreDiscrim
         'success': json['success'],
         'error': json['error'] == null ? undefined : json['error'],
         'detail': json['detail'],
-        'data': json['data'] == null ? undefined : ((json['data'] as Array<any>).map(GetQueuedDownloadsResponseDataInnerFromJSON)),
+        'data': json['data'] === undefined ? undefined : json['data'] === null ? null : json['data'],
     };
 }
 
@@ -85,7 +77,7 @@ export function GetQueuedDownloadsResponseToJSONTyped(value?: GetQueuedDownloads
         'success': value['success'],
         'error': value['error'],
         'detail': value['detail'],
-        'data': value['data'] == null ? undefined : ((value['data'] as Array<any>).map(GetQueuedDownloadsResponseDataInnerToJSON)),
+        'data': value['data'],
     };
 }
 

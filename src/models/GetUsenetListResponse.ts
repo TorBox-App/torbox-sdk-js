@@ -13,14 +13,6 @@
  */
 
 import { mapValues } from '../runtime.js';
-import type { GetUsenetListResponseDataInner } from './GetUsenetListResponseDataInner.js';
-import {
-    GetUsenetListResponseDataInnerFromJSON,
-    GetUsenetListResponseDataInnerFromJSONTyped,
-    GetUsenetListResponseDataInnerToJSON,
-    GetUsenetListResponseDataInnerToJSONTyped,
-} from './GetUsenetListResponseDataInner.js';
-
 /**
  * 
  * @export
@@ -42,7 +34,7 @@ export interface GetUsenetListResponse {
     /**
      * 
      */
-    data?: Array<GetUsenetListResponseDataInner>;
+    data?: any | null;
 }
 
 /**
@@ -67,7 +59,7 @@ export function GetUsenetListResponseFromJSONTyped(json: any, ignoreDiscriminato
         'success': json['success'],
         'error': json['error'] == null ? undefined : json['error'],
         'detail': json['detail'],
-        'data': json['data'] == null ? undefined : ((json['data'] as Array<any>).map(GetUsenetListResponseDataInnerFromJSON)),
+        'data': json['data'] === undefined ? undefined : json['data'] === null ? null : json['data'],
     };
 }
 
@@ -85,7 +77,7 @@ export function GetUsenetListResponseToJSONTyped(value?: GetUsenetListResponse |
         'success': value['success'],
         'error': value['error'],
         'detail': value['detail'],
-        'data': value['data'] == null ? undefined : ((value['data'] as Array<any>).map(GetUsenetListResponseDataInnerToJSON)),
+        'data': value['data'],
     };
 }
 

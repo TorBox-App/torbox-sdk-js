@@ -30,7 +30,7 @@ export interface GetUsenetListResponseDataInner {
     /**
      * 
      */
-    id?: number;
+    id: number;
     /**
      * 
      */
@@ -129,6 +129,7 @@ export interface GetUsenetListResponseDataInner {
  * Check if a given object implements the GetUsenetListResponseDataInner interface.
  */
 export function instanceOfGetUsenetListResponseDataInner(value: object): value is GetUsenetListResponseDataInner {
+    if (!('id' in value) || value['id'] === undefined) return false;
     return true;
 }
 
@@ -142,7 +143,7 @@ export function GetUsenetListResponseDataInnerFromJSONTyped(json: any, ignoreDis
     }
     return {
         
-        'id': json['id'] == null ? undefined : json['id'],
+        'id': json['id'],
         'created_at': json['created_at'] == null ? undefined : json['created_at'],
         'updated_at': json['updated_at'] == null ? undefined : json['updated_at'],
         'auth_id': json['auth_id'] == null ? undefined : json['auth_id'],

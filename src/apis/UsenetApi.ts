@@ -225,7 +225,7 @@ export interface GetUsenetCachedAvailabilityBatchRequest {
 
 export interface GetUsenetListRequest {
     /**
-     * Determines the usenet download requested, will return an object rather than list. Optional.
+     * Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional.
      */
     id?: number;
     /**
@@ -233,11 +233,11 @@ export interface GetUsenetListRequest {
      */
     bypass_cache?: boolean;
     /**
-     * Determines the offset of items to get from the database. Default is 0. Optional.
+     * Determines the offset of items to get from the database. With filters, it skips that many matching usenet downloads. Default is 0. Optional.
      */
     offset?: number;
     /**
-     * Determines the number of items to recieve per request. Default is 1000. Optional.
+     * Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional.
      */
     limit?: number;
     /**
@@ -245,9 +245,49 @@ export interface GetUsenetListRequest {
      */
     files?: boolean;
     /**
-     * Shows only active downloads. Optional
+     * Shows only active (true) or only inactive (false) downloads. Optional.
      */
     active?: boolean;
+    /**
+     * Shows only cached (true) or only uncached (false) usenet downloads. Optional.
+     */
+    cached?: boolean;
+    /**
+     * Shows only airlocked (true) or only not airlocked (false) usenet downloads. Optional.
+     */
+    airlocked?: boolean;
+    /**
+     * Shows only usenet downloads with at least one tag (true), or with no tags (false). Optional.
+     */
+    has_tags?: boolean;
+    /**
+     * Shows only usenet downloads with these tags, ignoring case. Repeat it for several tags. Optional.
+     */
+    tag?: Array<string>;
+    /**
+     * How several tags match. `any` (the default) needs one of them, `all` needs every one. Optional.
+     */
+    tag_match?: GetUsenetListTagMatchEnum;
+    /**
+     * Shows only usenet downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional.
+     */
+    download_state?: Array<string>;
+    /**
+     * Shows only usenet downloads whose progress, from 0 to 1, passes every comparison given. Each value is `op:number`. Repeat it to combine comparisons, for example `progress=gte:0.5&progress=lt:1`. Optional.
+     */
+    progress?: Array<string>;
+    /**
+     * Shows only usenet downloads whose download speed, in bytes per second, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional.
+     */
+    download_speed?: Array<string>;
+    /**
+     * Shows only usenet downloads whose ETA, in seconds, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons, for example `eta=gte:60&eta=lt:3600`. Optional.
+     */
+    eta?: Array<string>;
+    /**
+     * Shows only usenet downloads whose size, in bytes, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional.
+     */
+    size?: Array<string>;
 }
 
 export interface RequestUsenetDownloadLinkRequest {
@@ -878,6 +918,46 @@ export class UsenetApi extends runtime.BaseAPI {
             queryParameters['active'] = requestParameters['active'];
         }
 
+        if (requestParameters['cached'] != null) {
+            queryParameters['cached'] = requestParameters['cached'];
+        }
+
+        if (requestParameters['airlocked'] != null) {
+            queryParameters['airlocked'] = requestParameters['airlocked'];
+        }
+
+        if (requestParameters['has_tags'] != null) {
+            queryParameters['has_tags'] = requestParameters['has_tags'];
+        }
+
+        if (requestParameters['tag'] != null) {
+            queryParameters['tag'] = requestParameters['tag'];
+        }
+
+        if (requestParameters['tag_match'] != null) {
+            queryParameters['tag_match'] = requestParameters['tag_match'];
+        }
+
+        if (requestParameters['download_state'] != null) {
+            queryParameters['download_state'] = requestParameters['download_state'];
+        }
+
+        if (requestParameters['progress'] != null) {
+            queryParameters['progress'] = requestParameters['progress'];
+        }
+
+        if (requestParameters['download_speed'] != null) {
+            queryParameters['download_speed'] = requestParameters['download_speed'];
+        }
+
+        if (requestParameters['eta'] != null) {
+            queryParameters['eta'] = requestParameters['eta'];
+        }
+
+        if (requestParameters['size'] != null) {
+            queryParameters['size'] = requestParameters['size'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -900,7 +980,7 @@ export class UsenetApi extends runtime.BaseAPI {
     }
 
     /**
-     * ### Overview  Gets the user\'s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+     * ### Overview  Gets the user\'s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an `id`, the `data` key is a list of usenet downloads. With an `id`, it is that one usenet download as an object, not a list of one.  A field that has no value is `null`. The by id example shows as `null` every field of a usenet download that can be, and inside `files` both `md5` and `opensubtitles_hash` can be `null`.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example `?download_state=failed&size=gt:1073741824`. `offset` and `limit` then page through the matching usenet downloads.  - Without filters, the list may return one more item than `limit` (`limit + 1`). With a filter set it returns at most `limit` usenet downloads.  - `tag` can be repeated (`?tag=favorite&tag=important`). With `tag_match=any`, the default, a usenet download needs at least one of the tags. With `tag_match=all` it needs every one of them. Tags are compared ignoring case.  - `download_state` can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example `failed (uploading)`: `failed` alone does not match it. Common states are `downloading`, `queued`, `paused`, `fetching`, `extracting`, `verifying`, `repairing`, `processing`, `completed`, `cached`, `missing`, `expired`, `reported missing`, `failed`, `failed (encrypted)`, `failed (uploading)`, and other `failed (<reason>)` states.  - The number filters (`progress`, `download_speed`, `eta` and `size`) take `op:number` values, where `op` is `gt` (greater than), `gte` (at least), `lt` (less than), `lte` (at most) or `eq` (equal to). Repeat a filter to combine comparisons: `?eta=gte:60&eta=lt:3600` returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. `progress` accepts decimals (`progress=gte:0.5`); the other filters take whole numbers. A usenet download with no value for the field never matches. `eq` compares decimals exactly, so on `progress` it is meant for `eq:0` and `eq:1`.  - Bounds that contradict each other, such as `progress=gt:0.9&progress=lt:0.1`, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with `bypass_cache=true`.  - `id` ignores every filter.  - Torrent-only filters (`private`, `seed`, `has_magnet`, `seeds`, `peers`, `upload_speed`, `ratio`) do not apply here and are ignored.  - A value of the wrong type, such as `size=gt:abc`, `size=100` (no operator), `size=gt:1.5` (a decimal for a whole-number field) or `tag_match=some`, returns a 422 response in FastAPI\'s validation error format (`{\"detail\": [...]}`), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
      * Get Usenet List
      */
     async getUsenetListRaw(requestParameters: GetUsenetListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetUsenetListResponse>> {
@@ -911,7 +991,7 @@ export class UsenetApi extends runtime.BaseAPI {
     }
 
     /**
-     * ### Overview  Gets the user\'s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+     * ### Overview  Gets the user\'s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an `id`, the `data` key is a list of usenet downloads. With an `id`, it is that one usenet download as an object, not a list of one.  A field that has no value is `null`. The by id example shows as `null` every field of a usenet download that can be, and inside `files` both `md5` and `opensubtitles_hash` can be `null`.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example `?download_state=failed&size=gt:1073741824`. `offset` and `limit` then page through the matching usenet downloads.  - Without filters, the list may return one more item than `limit` (`limit + 1`). With a filter set it returns at most `limit` usenet downloads.  - `tag` can be repeated (`?tag=favorite&tag=important`). With `tag_match=any`, the default, a usenet download needs at least one of the tags. With `tag_match=all` it needs every one of them. Tags are compared ignoring case.  - `download_state` can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example `failed (uploading)`: `failed` alone does not match it. Common states are `downloading`, `queued`, `paused`, `fetching`, `extracting`, `verifying`, `repairing`, `processing`, `completed`, `cached`, `missing`, `expired`, `reported missing`, `failed`, `failed (encrypted)`, `failed (uploading)`, and other `failed (<reason>)` states.  - The number filters (`progress`, `download_speed`, `eta` and `size`) take `op:number` values, where `op` is `gt` (greater than), `gte` (at least), `lt` (less than), `lte` (at most) or `eq` (equal to). Repeat a filter to combine comparisons: `?eta=gte:60&eta=lt:3600` returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. `progress` accepts decimals (`progress=gte:0.5`); the other filters take whole numbers. A usenet download with no value for the field never matches. `eq` compares decimals exactly, so on `progress` it is meant for `eq:0` and `eq:1`.  - Bounds that contradict each other, such as `progress=gt:0.9&progress=lt:0.1`, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with `bypass_cache=true`.  - `id` ignores every filter.  - Torrent-only filters (`private`, `seed`, `has_magnet`, `seeds`, `peers`, `upload_speed`, `ratio`) do not apply here and are ignored.  - A value of the wrong type, such as `size=gt:abc`, `size=100` (no operator), `size=gt:1.5` (a decimal for a whole-number field) or `tag_match=some`, returns a 422 response in FastAPI\'s validation error format (`{\"detail\": [...]}`), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
      * Get Usenet List
      */
     async getUsenetList(requestParameters: GetUsenetListRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetUsenetListResponse> {
@@ -1199,4 +1279,13 @@ export class UsenetApi extends runtime.BaseAPI {
         return await response.value();
     }
 
+}
+
+/**
+  * @export
+  * @enum {string}
+  */
+export enum GetUsenetListTagMatchEnum {
+    Any = 'any',
+    All = 'all',
 }

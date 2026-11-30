@@ -13,14 +13,6 @@
  */
 
 import { mapValues } from '../runtime.js';
-import type { GetTorrentListResponseDataInner } from './GetTorrentListResponseDataInner.js';
-import {
-    GetTorrentListResponseDataInnerFromJSON,
-    GetTorrentListResponseDataInnerFromJSONTyped,
-    GetTorrentListResponseDataInnerToJSON,
-    GetTorrentListResponseDataInnerToJSONTyped,
-} from './GetTorrentListResponseDataInner.js';
-
 /**
  * 
  * @export
@@ -42,7 +34,7 @@ export interface GetTorrentListResponse {
     /**
      * 
      */
-    data?: Array<GetTorrentListResponseDataInner>;
+    data?: any | null;
 }
 
 /**
@@ -67,7 +59,7 @@ export function GetTorrentListResponseFromJSONTyped(json: any, ignoreDiscriminat
         'success': json['success'],
         'error': json['error'] == null ? undefined : json['error'],
         'detail': json['detail'],
-        'data': json['data'] == null ? undefined : ((json['data'] as Array<any>).map(GetTorrentListResponseDataInnerFromJSON)),
+        'data': json['data'] === undefined ? undefined : json['data'] === null ? null : json['data'],
     };
 }
 
@@ -85,7 +77,7 @@ export function GetTorrentListResponseToJSONTyped(value?: GetTorrentListResponse
         'success': value['success'],
         'error': value['error'],
         'detail': value['detail'],
-        'data': value['data'] == null ? undefined : ((value['data'] as Array<any>).map(GetTorrentListResponseDataInnerToJSON)),
+        'data': value['data'],
     };
 }
 

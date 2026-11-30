@@ -94,7 +94,7 @@ example().catch(console.error);
 
 Get Queued Downloads
 
-### Overview  Retrieves all of a user\&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+### Overview  Retrieves all of a user\&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of queued downloads. With an &#x60;id&#x60;, it is that one queued download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;: &#x60;torrent_file&#x60; when the download was queued from a link, &#x60;magnet&#x60; when a usenet download was queued from a file, and the overrides when none were given.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
 
 ### Example
 

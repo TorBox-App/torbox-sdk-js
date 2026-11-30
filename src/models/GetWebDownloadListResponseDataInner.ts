@@ -30,7 +30,7 @@ export interface GetWebDownloadListResponseDataInner {
     /**
      * 
      */
-    id?: number;
+    id: number;
     /**
      * 
      */
@@ -78,7 +78,7 @@ export interface GetWebDownloadListResponseDataInner {
     /**
      * 
      */
-    download_id?: string;
+    download_id?: number;
     /**
      * 
      */
@@ -133,6 +133,7 @@ export interface GetWebDownloadListResponseDataInner {
  * Check if a given object implements the GetWebDownloadListResponseDataInner interface.
  */
 export function instanceOfGetWebDownloadListResponseDataInner(value: object): value is GetWebDownloadListResponseDataInner {
+    if (!('id' in value) || value['id'] === undefined) return false;
     return true;
 }
 
@@ -146,7 +147,7 @@ export function GetWebDownloadListResponseDataInnerFromJSONTyped(json: any, igno
     }
     return {
         
-        'id': json['id'] == null ? undefined : json['id'],
+        'id': json['id'],
         'created_at': json['created_at'] == null ? undefined : json['created_at'],
         'updated_at': json['updated_at'] == null ? undefined : json['updated_at'],
         'auth_id': json['auth_id'] == null ? undefined : json['auth_id'],

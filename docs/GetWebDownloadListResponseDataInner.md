@@ -18,7 +18,7 @@ Name | Type
 `eta` | number
 `progress` | number
 `size` | number
-`download_id` | string
+`download_id` | number
 `files` | [Array&lt;GetTorrentListResponseDataInnerFilesInner&gt;](GetTorrentListResponseDataInnerFilesInner.md)
 `active` | boolean
 `cached` | boolean

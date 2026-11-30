@@ -22,7 +22,7 @@ export interface GetUserRssFeedsResponseDataInner {
     /**
      * 
      */
-    id?: number;
+    id: number;
     /**
      * 
      */
@@ -93,6 +93,7 @@ export interface GetUserRssFeedsResponseDataInner {
  * Check if a given object implements the GetUserRssFeedsResponseDataInner interface.
  */
 export function instanceOfGetUserRssFeedsResponseDataInner(value: object): value is GetUserRssFeedsResponseDataInner {
+    if (!('id' in value) || value['id'] === undefined) return false;
     return true;
 }
 
@@ -106,7 +107,7 @@ export function GetUserRssFeedsResponseDataInnerFromJSONTyped(json: any, ignoreD
     }
     return {
         
-        'id': json['id'] == null ? undefined : json['id'],
+        'id': json['id'],
         'created_at': json['created_at'] == null ? undefined : json['created_at'],
         'last_checked': json['last_checked'] == null ? undefined : json['last_checked'],
         'auth_id': json['auth_id'] == null ? undefined : json['auth_id'],

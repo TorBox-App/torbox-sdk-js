@@ -9,7 +9,7 @@ Name | Type
 `success` | boolean
 `error` | string
 `detail` | string
-`data` | [Array&lt;GetUsenetListResponseDataInner&gt;](GetUsenetListResponseDataInner.md)
+`data` | any
 
 ## Example
 

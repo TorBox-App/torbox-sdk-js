@@ -932,11 +932,11 @@ No authorization required
 
 ## getTorrentList
 
-> GetTorrentListResponse getTorrentList(id, bypass_cache, offset, limit, files, active)
+> GetTorrentListResponse getTorrentList(id, bypass_cache, offset, limit, files, active, cached, airlocked, has_tags, tag, tag_match, download_state, progress, download_speed, eta, size, _private, seed, has_magnet, seeds, peers, upload_speed, ratio)
 
 Get Torrent List
 
-### Overview  Gets the user\&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+### Overview  Gets the user\&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI\&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
 
 ### Example
 
@@ -956,18 +956,52 @@ async function example() {
   const api = new TorrentsApi(config);
 
   const body = {
-    // number | Determines the torrent requested, will return an object rather than list. Optional. (optional)
+    // number | Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)
     id: 789,
     // boolean | Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional)
     bypass_cache: true,
-    // number | Determines the offset of items to get from the database. Default is 0. Optional. (optional)
+    // number | Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional)
     offset: 789,
     // number | Determines the number of items to recieve per request. Default is 1000. Optional. (optional)
     limit: 789,
     // boolean | Exclude files from response. Optional (optional)
     files: true,
-    // boolean | Shows only active downloads. Optional (optional)
+    // boolean | Shows only active (true) or only inactive (false) downloads. Optional. (optional)
     active: true,
+    // boolean | Shows only cached (true) or only uncached (false) torrents. Optional. (optional)
+    cached: true,
+    // boolean | Shows only airlocked (true) or only not airlocked (false) torrents. Optional. (optional)
+    airlocked: true,
+    // boolean | Shows only torrents with at least one tag (true), or with no tags (false). Optional. (optional)
+    has_tags: true,
+    // Array<string> | Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. (optional)
+    tag: ...,
+    // 'any' | 'all' | How several tags match. `any` (the default) needs one of them, `all` needs every one. Optional. (optional)
+    tag_match: tag_match_example,
+    // Array<string> | Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)
+    download_state: ...,
+    // Array<string> | Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is `op:number`. Repeat it to combine comparisons, for example `progress=gte:0.5&progress=lt:1`. Optional. (optional)
+    progress: ...,
+    // Array<string> | Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+    download_speed: ...,
+    // Array<string> | Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons, for example `eta=gte:60&eta=lt:3600`. Optional. (optional)
+    eta: ...,
+    // Array<string> | Shows only torrents whose size, in bytes, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+    size: ...,
+    // boolean | Shows only private (true) or only public (false) torrents. Optional. (optional)
+    _private: true,
+    // boolean | Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. (optional)
+    seed: true,
+    // boolean | Shows only torrents added with a magnet link (true), or without one (false). Optional. (optional)
+    has_magnet: true,
+    // Array<string> | Shows only torrents whose number of seeds passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+    seeds: ...,
+    // Array<string> | Shows only torrents whose number of peers passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+    peers: ...,
+    // Array<string> | Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+    upload_speed: ...,
+    // Array<string> | Shows only torrents whose ratio passes every comparison given. Each value is `op:number`. Repeat it to combine comparisons, for example `ratio=gte:1`. Optional. (optional)
+    ratio: ...,
   } satisfies GetTorrentListRequest;
 
   try {
@@ -987,12 +1021,29 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **id** | `number` | Determines the torrent requested, will return an object rather than list. Optional. | [Optional] [Defaults to `undefined`] |
+| **id** | `number` | Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. | [Optional] [Defaults to `undefined`] |
 | **bypass_cache** | `boolean` | Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. | [Optional] [Defaults to `false`] |
-| **offset** | `number` | Determines the offset of items to get from the database. Default is 0. Optional. | [Optional] [Defaults to `0`] |
+| **offset** | `number` | Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. | [Optional] [Defaults to `0`] |
 | **limit** | `number` | Determines the number of items to recieve per request. Default is 1000. Optional. | [Optional] [Defaults to `1000`] |
 | **files** | `boolean` | Exclude files from response. Optional | [Optional] [Defaults to `true`] |
-| **active** | `boolean` | Shows only active downloads. Optional | [Optional] [Defaults to `undefined`] |
+| **active** | `boolean` | Shows only active (true) or only inactive (false) downloads. Optional. | [Optional] [Defaults to `undefined`] |
+| **cached** | `boolean` | Shows only cached (true) or only uncached (false) torrents. Optional. | [Optional] [Defaults to `undefined`] |
+| **airlocked** | `boolean` | Shows only airlocked (true) or only not airlocked (false) torrents. Optional. | [Optional] [Defaults to `undefined`] |
+| **has_tags** | `boolean` | Shows only torrents with at least one tag (true), or with no tags (false). Optional. | [Optional] [Defaults to `undefined`] |
+| **tag** | `Array<string>` | Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. | [Optional] |
+| **tag_match** | `any`, `all` | How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. | [Optional] [Defaults to `&#39;any&#39;`] [Enum: any, all] |
+| **download_state** | `Array<string>` | Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. | [Optional] |
+| **progress** | `Array<string>` | Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. | [Optional] |
+| **download_speed** | `Array<string>` | Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [Optional] |
+| **eta** | `Array<string>` | Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. | [Optional] |
+| **size** | `Array<string>` | Shows only torrents whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [Optional] |
+| **_private** | `boolean` | Shows only private (true) or only public (false) torrents. Optional. | [Optional] [Defaults to `undefined`] |
+| **seed** | `boolean` | Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. | [Optional] [Defaults to `undefined`] |
+| **has_magnet** | `boolean` | Shows only torrents added with a magnet link (true), or without one (false). Optional. | [Optional] [Defaults to `undefined`] |
+| **seeds** | `Array<string>` | Shows only torrents whose number of seeds passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [Optional] |
+| **peers** | `Array<string>` | Shows only torrents whose number of peers passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [Optional] |
+| **upload_speed** | `Array<string>` | Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [Optional] |
+| **ratio** | `Array<string>` | Shows only torrents whose ratio passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;ratio&#x3D;gte:1&#x60;. Optional. | [Optional] |
 
 ### Return type
 

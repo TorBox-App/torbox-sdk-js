@@ -1,6 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export * from './AssistantApi.js';
+export * from './DownloadsApi.js';
 export * from './GeneralApi.js';
 export * from './IntegrationsApi.js';
 export * from './NotificationsApi.js';

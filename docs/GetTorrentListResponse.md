@@ -9,7 +9,7 @@ Name | Type
 `success` | boolean
 `error` | string
 `detail` | string
-`data` | [Array&lt;GetTorrentListResponseDataInner&gt;](GetTorrentListResponseDataInner.md)
+`data` | any
 
 ## Example
 

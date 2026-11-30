@@ -22,7 +22,7 @@ export interface GetQueuedDownloadsResponseDataInner {
     /**
      * 
      */
-    id?: number;
+    id: number;
     /**
      * 
      */
@@ -61,6 +61,7 @@ export interface GetQueuedDownloadsResponseDataInner {
  * Check if a given object implements the GetQueuedDownloadsResponseDataInner interface.
  */
 export function instanceOfGetQueuedDownloadsResponseDataInner(value: object): value is GetQueuedDownloadsResponseDataInner {
+    if (!('id' in value) || value['id'] === undefined) return false;
     return true;
 }
 
@@ -74,7 +75,7 @@ export function GetQueuedDownloadsResponseDataInnerFromJSONTyped(json: any, igno
     }
     return {
         
-        'id': json['id'] == null ? undefined : json['id'],
+        'id': json['id'],
         'created_at': json['created_at'] == null ? undefined : json['created_at'],
         'magnet': json['magnet'] == null ? undefined : json['magnet'],
         'torrent_file': json['torrent_file'] == null ? undefined : json['torrent_file'],

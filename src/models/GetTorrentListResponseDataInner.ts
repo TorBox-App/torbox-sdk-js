@@ -30,7 +30,7 @@ export interface GetTorrentListResponseDataInner {
     /**
      * 
      */
-    id?: number;
+    id: number;
     /**
      * 
      */
@@ -189,6 +189,7 @@ export interface GetTorrentListResponseDataInner {
  * Check if a given object implements the GetTorrentListResponseDataInner interface.
  */
 export function instanceOfGetTorrentListResponseDataInner(value: object): value is GetTorrentListResponseDataInner {
+    if (!('id' in value) || value['id'] === undefined) return false;
     return true;
 }
 
@@ -202,7 +203,7 @@ export function GetTorrentListResponseDataInnerFromJSONTyped(json: any, ignoreDi
     }
     return {
         
-        'id': json['id'] == null ? undefined : json['id'],
+        'id': json['id'],
         'auth_id': json['auth_id'] == null ? undefined : json['auth_id'],
         'server': json['server'] == null ? undefined : json['server'],
         'hash': json['hash'] == null ? undefined : json['hash'],
