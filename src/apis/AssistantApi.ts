@@ -39,11 +39,6 @@ import {
     GetAssistantUsageResponseToJSON,
 } from '../models/GetAssistantUsageResponse.js';
 import {
-    type HTTPValidationError,
-    HTTPValidationErrorFromJSON,
-    HTTPValidationErrorToJSON,
-} from '../models/HTTPValidationError.js';
-import {
     type ListAssistantConversationsResponse,
     ListAssistantConversationsResponseFromJSON,
     ListAssistantConversationsResponseToJSON,
