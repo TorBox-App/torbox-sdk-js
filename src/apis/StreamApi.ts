@@ -28,6 +28,11 @@ import {
     GetStreamDataResponseFromJSON,
     GetStreamDataResponseToJSON,
 } from '../models/GetStreamDataResponse.js';
+import {
+    type HTTPValidationError,
+    HTTPValidationErrorFromJSON,
+    HTTPValidationErrorToJSON,
+} from '../models/HTTPValidationError.js';
 
 export interface CreateStreamRequest {
     /**

@@ -297,7 +297,6 @@ No authorization required
 | **404** | Not Found |  -  |
 | **422** | Validation Error |  -  |
 | **429** | Too Many Requests |  -  |
-| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -421,7 +420,6 @@ No authorization required
 | **200** | Successful Response |  -  |
 | **404** | Not Found |  -  |
 | **429** | Too Many Requests |  -  |
-| **500** | Internal Server Error |  -  |
 | **502** | Bad Gateway |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)

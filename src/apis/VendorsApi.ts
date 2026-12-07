@@ -34,6 +34,11 @@ import {
     GetVendorUsersResponseToJSON,
 } from '../models/GetVendorUsersResponse.js';
 import {
+    type HTTPValidationError,
+    HTTPValidationErrorFromJSON,
+    HTTPValidationErrorToJSON,
+} from '../models/HTTPValidationError.js';
+import {
     type RefreshVendorUsersResponse,
     RefreshVendorUsersResponseFromJSON,
     RefreshVendorUsersResponseToJSON,

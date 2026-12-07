@@ -84,6 +84,11 @@ import {
     GetUserStatsResponseToJSON,
 } from '../models/GetUserStatsResponse.js';
 import {
+    type HTTPValidationError,
+    HTTPValidationErrorFromJSON,
+    HTTPValidationErrorToJSON,
+} from '../models/HTTPValidationError.js';
+import {
     type RefreshApiTokenResponse,
     RefreshApiTokenResponseFromJSON,
     RefreshApiTokenResponseToJSON,

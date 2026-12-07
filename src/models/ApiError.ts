@@ -32,7 +32,7 @@ export interface ApiError {
      */
     detail: string;
     /**
-     * Extra data for some errors, usually null. For `VALIDATION_ERROR` it is the list of problems, each with `loc`, `msg` and `type`.
+     * Extra data for some errors, usually null.
      */
     data?: any | null;
 }

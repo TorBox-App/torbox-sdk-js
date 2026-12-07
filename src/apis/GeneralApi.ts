@@ -43,6 +43,11 @@ import {
     GetUpStatusResponseFromJSON,
     GetUpStatusResponseToJSON,
 } from '../models/GetUpStatusResponse.js';
+import {
+    type HTTPValidationError,
+    HTTPValidationErrorFromJSON,
+    HTTPValidationErrorToJSON,
+} from '../models/HTTPValidationError.js';
 
 export interface GetChangelogsJsonRequest {
     /**

@@ -54,6 +54,11 @@ import {
     GetUserRssFeedsResponseToJSON,
 } from '../models/GetUserRssFeedsResponse.js';
 import {
+    type HTTPValidationError,
+    HTTPValidationErrorFromJSON,
+    HTTPValidationErrorToJSON,
+} from '../models/HTTPValidationError.js';
+import {
     type ModifyRss,
     ModifyRssFromJSON,
     ModifyRssToJSON,
