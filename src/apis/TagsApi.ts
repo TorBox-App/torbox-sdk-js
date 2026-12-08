@@ -43,11 +43,6 @@ import {
     GetTagsResponseFromJSON,
     GetTagsResponseToJSON,
 } from '../models/GetTagsResponse.js';
-import {
-    type HTTPValidationError,
-    HTTPValidationErrorFromJSON,
-    HTTPValidationErrorToJSON,
-} from '../models/HTTPValidationError.js';
 
 export interface ControlTagRequest {
     /**
