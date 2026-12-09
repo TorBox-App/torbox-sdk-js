@@ -125,7 +125,7 @@ export class TorBox {
       basePath: (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/$/, ''),
       accessToken: options.apiKey,
       fetchApi,
-      headers: { 'x-torbox-sdk': 'typescript/9.3.2026120800' },
+      headers: { 'x-torbox-sdk': 'typescript/9.4.2026120901' },
     });
     const c = this.configuration;
     const k = options.apiKey;
