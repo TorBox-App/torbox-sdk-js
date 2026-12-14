@@ -9,6 +9,7 @@ Name | Type
 `hash` | string
 `torrent_id` | number
 `auth_id` | string
+`details` | [CreateTorrentResponseDataDetails](CreateTorrentResponseDataDetails.md)
 `name` | string
 `queued_id` | number
 
@@ -22,6 +23,7 @@ const example = {
   "hash": null,
   "torrent_id": null,
   "auth_id": null,
+  "details": null,
   "name": null,
   "queued_id": null,
 } satisfies CreateTorrentResponseData

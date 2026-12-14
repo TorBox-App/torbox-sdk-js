@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { CreateTorrentResponseDataDetails } from './CreateTorrentResponseDataDetails.js';
+import {
+    CreateTorrentResponseDataDetailsFromJSON,
+    CreateTorrentResponseDataDetailsFromJSONTyped,
+    CreateTorrentResponseDataDetailsToJSON,
+    CreateTorrentResponseDataDetailsToJSONTyped,
+} from './CreateTorrentResponseDataDetails.js';
+
 /**
  * 
  * @export
@@ -31,6 +39,10 @@ export interface CreateTorrentResponseData {
      * 
      */
     auth_id?: string;
+    /**
+     * 
+     */
+    details?: CreateTorrentResponseDataDetails;
     /**
      * 
      */
@@ -61,6 +73,7 @@ export function CreateTorrentResponseDataFromJSONTyped(json: any, ignoreDiscrimi
         'hash': json['hash'] == null ? undefined : json['hash'],
         'torrent_id': json['torrent_id'] == null ? undefined : json['torrent_id'],
         'auth_id': json['auth_id'] == null ? undefined : json['auth_id'],
+        'details': json['details'] == null ? undefined : CreateTorrentResponseDataDetailsFromJSON(json['details']),
         'name': json['name'] == null ? undefined : json['name'],
         'queued_id': json['queued_id'] == null ? undefined : json['queued_id'],
     };
@@ -80,6 +93,7 @@ export function CreateTorrentResponseDataToJSONTyped(value?: CreateTorrentRespon
         'hash': value['hash'],
         'torrent_id': value['torrent_id'],
         'auth_id': value['auth_id'],
+        'details': CreateTorrentResponseDataDetailsToJSON(value['details']),
         'name': value['name'],
         'queued_id': value['queued_id'],
     };

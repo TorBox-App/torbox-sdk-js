@@ -19,10 +19,20 @@ import {
     ApiErrorToJSON,
 } from '../models/ApiError.js';
 import {
+    type DownloadReportQuery,
+    DownloadReportQueryFromJSON,
+    DownloadReportQueryToJSON,
+} from '../models/DownloadReportQuery.js';
+import {
     type GetDownloadListResponse,
     GetDownloadListResponseFromJSON,
     GetDownloadListResponseToJSON,
 } from '../models/GetDownloadListResponse.js';
+import {
+    type ReportDownloadResponse,
+    ReportDownloadResponseFromJSON,
+    ReportDownloadResponseToJSON,
+} from '../models/ReportDownloadResponse.js';
 import {
     type SearchDownloadsResponse,
     SearchDownloadsResponseFromJSON,
@@ -106,6 +116,13 @@ export interface GetDownloadListRequest {
      * Shows only the web downloads with these ids. Repeat it for several ids. Optional.
      */
     webdl_id?: Array<number>;
+}
+
+export interface ReportDownloadRequest {
+    /**
+     * 
+     */
+    DownloadReportQuery: DownloadReportQuery;
 }
 
 export interface SearchDownloadsRequest {
@@ -264,6 +281,63 @@ export class DownloadsApi extends runtime.BaseAPI {
      */
     async getDownloadList(requestParameters: GetDownloadListRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetDownloadListResponse> {
         const response = await this.getDownloadListRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for reportDownload without sending the request
+     */
+    async reportDownloadRequestOpts(requestParameters: ReportDownloadRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['DownloadReportQuery'] == null) {
+            throw new runtime.RequiredError(
+                'DownloadReportQuery',
+                'Required parameter "DownloadReportQuery" was null or undefined when calling reportDownload().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("ApiKey", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/api/downloads/report`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: DownloadReportQueryToJSON(requestParameters['DownloadReportQuery']),
+        };
+    }
+
+    /**
+     * ### Overview  Reports one of the user\'s downloads to the TorBox Safety team, for example because it contains malware, is missing files or does not work. The download is named by its `id` and `type`, and must belong to the user: an ID that does not exist, or that belongs to another user, returns a 404 `ITEM_NOT_FOUND`.  A user can have one open report per download. While an earlier report of the same download by the same user is still pending, another report returns a 409 `DUPLICATE_ITEM` and nothing is saved, whatever its reason. Once the TorBox Safety team has approved or rejected that report, the download can be reported again.  ### Reasons  `reason` must be one of:  - `not_working`  - `malware`  - `copyright`  - `slow_download`  - `illicit_content`  - `missing_files`  `reason` and `type` ignore case. Any other value, or a `comment` longer than 500 characters, returns a 422 `VALIDATION_ERROR`, with each problem in `data`.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+     * Report Download
+     */
+    async reportDownloadRaw(requestParameters: ReportDownloadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReportDownloadResponse>> {
+        const requestOptions = await this.reportDownloadRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ReportDownloadResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * ### Overview  Reports one of the user\'s downloads to the TorBox Safety team, for example because it contains malware, is missing files or does not work. The download is named by its `id` and `type`, and must belong to the user: an ID that does not exist, or that belongs to another user, returns a 404 `ITEM_NOT_FOUND`.  A user can have one open report per download. While an earlier report of the same download by the same user is still pending, another report returns a 409 `DUPLICATE_ITEM` and nothing is saved, whatever its reason. Once the TorBox Safety team has approved or rejected that report, the download can be reported again.  ### Reasons  `reason` must be one of:  - `not_working`  - `malware`  - `copyright`  - `slow_download`  - `illicit_content`  - `missing_files`  `reason` and `type` ignore case. Any other value, or a `comment` longer than 500 characters, returns a 422 `VALIDATION_ERROR`, with each problem in `data`.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+     * Report Download
+     */
+    async reportDownload(requestParameters: ReportDownloadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReportDownloadResponse> {
+        const response = await this.reportDownloadRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

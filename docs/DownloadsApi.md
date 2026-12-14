@@ -5,6 +5,7 @@ All URIs are relative to *https://api.torbox.app*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**getDownloadList**](DownloadsApi.md#getdownloadlist) | **GET** /v1/api/downloads/mylist | Get Download List |
+| [**reportDownload**](DownloadsApi.md#reportdownload) | **POST** /v1/api/downloads/report | Report Download |
 | [**searchDownloads**](DownloadsApi.md#searchdownloads) | **GET** /v1/api/downloads/search | Search Downloads |
 
 
@@ -133,6 +134,85 @@ example().catch(console.error);
 | **401** | Unauthorized |  -  |
 | **403** | Forbidden |  -  |
 | **404** | Not Found |  -  |
+| **422** | Validation Error |  -  |
+| **429** | Too Many Requests |  -  |
+| **500** | Internal Server Error |  -  |
+| **503** | Service Unavailable |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## reportDownload
+
+> ReportDownloadResponse reportDownload(DownloadReportQuery)
+
+Report Download
+
+### Overview  Reports one of the user\&#39;s downloads to the TorBox Safety team, for example because it contains malware, is missing files or does not work. The download is named by its &#x60;id&#x60; and &#x60;type&#x60;, and must belong to the user: an ID that does not exist, or that belongs to another user, returns a 404 &#x60;ITEM_NOT_FOUND&#x60;.  A user can have one open report per download. While an earlier report of the same download by the same user is still pending, another report returns a 409 &#x60;DUPLICATE_ITEM&#x60; and nothing is saved, whatever its reason. Once the TorBox Safety team has approved or rejected that report, the download can be reported again.  ### Reasons  &#x60;reason&#x60; must be one of:  - &#x60;not_working&#x60;  - &#x60;malware&#x60;  - &#x60;copyright&#x60;  - &#x60;slow_download&#x60;  - &#x60;illicit_content&#x60;  - &#x60;missing_files&#x60;  &#x60;reason&#x60; and &#x60;type&#x60; ignore case. Any other value, or a &#x60;comment&#x60; longer than 500 characters, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DownloadsApi,
+} from '@torbox/torbox-api';
+import type { ReportDownloadRequest } from '@torbox/torbox-api';
+
+async function example() {
+  console.log("🚀 Testing @torbox/torbox-api SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: ApiKey
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new DownloadsApi(config);
+
+  const body = {
+    // DownloadReportQuery
+    DownloadReportQuery: {"id":812,"type":"torrent","reason":"malware","comment":"The archive holds an .exe file that my antivirus flags."},
+  } satisfies ReportDownloadRequest;
+
+  try {
+    const data = await api.reportDownload(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **DownloadReportQuery** | [DownloadReportQuery](DownloadReportQuery.md) |  | |
+
+### Return type
+
+[**ReportDownloadResponse**](ReportDownloadResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **401** | Unauthorized |  -  |
+| **403** | Forbidden |  -  |
+| **404** | Not Found |  -  |
+| **409** | Conflict |  -  |
 | **422** | Validation Error |  -  |
 | **429** | Too Many Requests |  -  |
 | **500** | Internal Server Error |  -  |

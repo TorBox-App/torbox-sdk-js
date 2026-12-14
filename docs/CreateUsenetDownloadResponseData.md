@@ -9,6 +9,7 @@ Name | Type
 `hash` | string
 `usenetdownload_id` | number
 `auth_id` | string
+`details` | [CreateUsenetDownloadResponseDataDetails](CreateUsenetDownloadResponseDataDetails.md)
 
 ## Example
 
@@ -20,6 +21,7 @@ const example = {
   "hash": null,
   "usenetdownload_id": null,
   "auth_id": null,
+  "details": null,
 } satisfies CreateUsenetDownloadResponseData
 
 console.log(example)

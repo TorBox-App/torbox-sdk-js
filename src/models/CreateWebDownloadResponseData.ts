@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { CreateWebDownloadResponseDataDetails } from './CreateWebDownloadResponseDataDetails.js';
+import {
+    CreateWebDownloadResponseDataDetailsFromJSON,
+    CreateWebDownloadResponseDataDetailsFromJSONTyped,
+    CreateWebDownloadResponseDataDetailsToJSON,
+    CreateWebDownloadResponseDataDetailsToJSONTyped,
+} from './CreateWebDownloadResponseDataDetails.js';
+
 /**
  * 
  * @export
@@ -39,6 +47,10 @@ export interface CreateWebDownloadResponseData {
      * 
      */
     link_list?: Array<string>;
+    /**
+     * 
+     */
+    details?: CreateWebDownloadResponseDataDetails;
 }
 
 /**
@@ -63,6 +75,7 @@ export function CreateWebDownloadResponseDataFromJSONTyped(json: any, ignoreDisc
         'auth_id': json['auth_id'] == null ? undefined : json['auth_id'],
         'jdownloader_id': json['jdownloader_id'] === undefined ? undefined : json['jdownloader_id'] === null ? null : json['jdownloader_id'],
         'link_list': json['link_list'] == null ? undefined : json['link_list'],
+        'details': json['details'] == null ? undefined : CreateWebDownloadResponseDataDetailsFromJSON(json['details']),
     };
 }
 
@@ -82,6 +95,7 @@ export function CreateWebDownloadResponseDataToJSONTyped(value?: CreateWebDownlo
         'auth_id': value['auth_id'],
         'jdownloader_id': value['jdownloader_id'],
         'link_list': value['link_list'],
+        'details': CreateWebDownloadResponseDataDetailsToJSON(value['details']),
     };
 }
 

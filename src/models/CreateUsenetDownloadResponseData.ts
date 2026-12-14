@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { CreateUsenetDownloadResponseDataDetails } from './CreateUsenetDownloadResponseDataDetails.js';
+import {
+    CreateUsenetDownloadResponseDataDetailsFromJSON,
+    CreateUsenetDownloadResponseDataDetailsFromJSONTyped,
+    CreateUsenetDownloadResponseDataDetailsToJSON,
+    CreateUsenetDownloadResponseDataDetailsToJSONTyped,
+} from './CreateUsenetDownloadResponseDataDetails.js';
+
 /**
  * 
  * @export
@@ -31,6 +39,10 @@ export interface CreateUsenetDownloadResponseData {
      * 
      */
     auth_id?: string;
+    /**
+     * 
+     */
+    details?: CreateUsenetDownloadResponseDataDetails;
 }
 
 /**
@@ -53,6 +65,7 @@ export function CreateUsenetDownloadResponseDataFromJSONTyped(json: any, ignoreD
         'hash': json['hash'] == null ? undefined : json['hash'],
         'usenetdownload_id': json['usenetdownload_id'] == null ? undefined : json['usenetdownload_id'],
         'auth_id': json['auth_id'] == null ? undefined : json['auth_id'],
+        'details': json['details'] == null ? undefined : CreateUsenetDownloadResponseDataDetailsFromJSON(json['details']),
     };
 }
 
@@ -70,6 +83,7 @@ export function CreateUsenetDownloadResponseDataToJSONTyped(value?: CreateUsenet
         'hash': value['hash'],
         'usenetdownload_id': value['usenetdownload_id'],
         'auth_id': value['auth_id'],
+        'details': CreateUsenetDownloadResponseDataDetailsToJSON(value['details']),
     };
 }
 

@@ -11,6 +11,7 @@ Name | Type
 `auth_id` | string
 `jdownloader_id` | any
 `link_list` | Array&lt;string&gt;
+`details` | [CreateWebDownloadResponseDataDetails](CreateWebDownloadResponseDataDetails.md)
 
 ## Example
 
@@ -24,6 +25,7 @@ const example = {
   "auth_id": null,
   "jdownloader_id": null,
   "link_list": null,
+  "details": null,
 } satisfies CreateWebDownloadResponseData
 
 console.log(example)
