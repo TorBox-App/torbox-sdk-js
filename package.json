@@ -1,6 +1,6 @@
 {
   "name": "@torbox/torbox-api",
-  "version": "9.4.2026122301",
+  "version": "9.4.2026122503",
   "description": "TypeScript SDK for the TorBox API",
   "license": "MIT",
   "author": "TorBox <contact@torbox.app>",
